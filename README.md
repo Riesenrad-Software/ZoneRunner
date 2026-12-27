@@ -37,50 +37,26 @@ vollständigen Lauf ist Netzwerkzugang zu den beiden externen Schnittstellen erf
 
 ## Installation und Programmstart
 
-Alle Befehle werden aus dem Repository-Stammverzeichnis ausgeführt. Abhängigkeiten können
-zum Beispiel in einer virtuellen Umgebung installiert werden:
+Alle Befehle werden aus dem Repository-Stammverzeichnis ausgeführt:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+PYTHONPATH=src python -m main
 ```
 
-In einer Offline-Umgebung kann aus einem lokalen Wheelhouse installiert werden:
-
-```bash
-python -m pip install --no-index --find-links <wheelhouse> -r requirements.txt
-```
-
-Anschließend kann das Projekt entweder editierbar installiert oder direkt über `PYTHONPATH`
-gestartet werden:
+Alternativ kann das Projekt editierbar installiert und dann über das Modul `main` gestartet
+werden:
 
 ```bash
 python -m pip install -e .
 python -m main
 ```
 
-Ohne Installation:
-
-```bash
-PYTHONPATH=src python -m main
-```
-
-Das Modul heißt `main` und liegt unter `src/main.py`. Der Start über
-`PYTHONPATH=src python -m main` wurde im Checkout geprüft.
-
-Die Standardpfade werden relativ zum Repository-Stammverzeichnis aufgelöst:
-
-- Eingabe: `Input.xlsx`
-- Ausgabe: `Output.xlsx`
-- Tarifzonen: `gps_data/tarifzonen.gpkg`
-
-Beide Arbeitsmappen sind in `.gitignore` eingetragen. Die Anwendung öffnet die Eingabe- und
-Ausgabedatei nicht über Kommandozeilenargumente, sondern verwendet diese Standardpfade.
-
-Optional kann unter Windows die Anwendung mit `build_win.bat` als Konsolenanwendung gebaut
-werden. Das Skript erwartet `.env-build\Scripts\python.exe`, ruft PyInstaller auf und kopiert
-`gps_data\tarifzonen.gpkg` nach `dist\ZoneRunner\gps_data\`.
+Die Anwendung verwendet feste Standardpfade im Repository-Stammverzeichnis: `Input.xlsx`
+als Eingabe, `Output.xlsx` als Ausgabe und `gps_data/tarifzonen.gpkg` als Tarifzonendatei.
+Beide Arbeitsmappen sind in `.gitignore` eingetragen.
 
 ## Eingabe- und Ausgabeformat
 
