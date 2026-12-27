@@ -26,7 +26,7 @@ requires network access to both external interfaces.
 - Python `>= 3.10` (declared in `pyproject.toml`, package name `zone-runner`, version
   `0.1.0`).
 - The Python packages listed in `requirements.txt`, in particular `openpyxl`, `pandas`,
-  `geopandas`, `pyogrio`, `shapely`, `pyproj`, and `requests`.
+  `geopandas`, `pyogrio`, `shapely`, `pyproj`, `requests`, and `pytest`.
 - The tariff-zone file `gps_data/tarifzonen.gpkg`. It is used by default and contains the
   zones in the `zone` column and geometries in the `EPSG:2056` coordinate system.
 - For a full program run: network access to `https://api3.geo.admin.ch` and
@@ -102,14 +102,15 @@ in this example, the zone columns are empty.
 
 ## Running the Unit Tests
 
-The unit tests use `unittest`. The VS Code configuration in `.vscode/settings.json` enables
-test execution with `-s ./tests -p test_*.py` and disables pytest; `.vscode/python.env` sets
-`PYTHONPATH=src`.
+The unit tests use `pytest`. The VS Code configuration in `.vscode/settings.json` enables
+test execution with pytest and disables the unittest runner; `.vscode/python.env` sets
+`PYTHONPATH=src`. The pytest configuration in `pyproject.toml` adds `src` to the import
+path and limits test discovery to `tests`.
 
 The test command is:
 
 ```bash
-PYTHONPATH=src python -m unittest discover -v -s ./tests -p "test_*.py"
+python -m pytest -v
 ```
 
 The tests use mocks and do not require a network connection.
