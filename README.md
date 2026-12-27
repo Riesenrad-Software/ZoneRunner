@@ -1,43 +1,44 @@
 # ZoneRunner
 
-## Zweck und Funktionsumfang
+## Purpose and Scope
 
-ZoneRunner ermittelt für eine Liste von Personen die benötigten ZVV-Tarifzonen je Zielort
-und schreibt das Ergebnis als Excel-Datei.
+ZoneRunner determines the ZVV tariff zones required for each destination for a list of
+people and writes the result to an Excel file.
 
-Der Ablauf ist:
+The workflow is:
 
-1. Die Anwendung liest Personen mit Wohnadresse und einem oder mehreren Zielorten aus einer
-   Excel-Arbeitsmappe.
-2. Wohnadresse und Zielorte werden über die Swisstopo-Suche geokodiert. Gibt es mehrere
-   Treffer, wird die Adresse im Konsolenfenster ausgewählt.
-3. Für jeden Zielort werden bis zu 10 öffentliche Verkehrsverbindungen über die
-   Open-Data-Schnittstelle abgefragt.
-4. Die Haltestellen der Verbindungen werden anhand ihrer Koordinaten den Zonen des
-   ZVV-Tarifzonen-Geopackages zugeordnet.
-5. Pro Zielort wird die Verbindung mit den meisten unterschiedlichen Zonen gewählt. Die
-   Zonen werden anschließend je Zielort in die Ausgabedatei geschrieben.
+1. The application reads people with a home address and one or more destinations from an
+   Excel workbook.
+2. The home address and destinations are geocoded using the Swisstopo search. If there are
+   multiple matches, the address is selected in the console window.
+3. For each destination, up to 10 public transport connections are retrieved via the Open
+   Data interface.
+4. The stops of the connections are mapped to the zones in the ZVV tariff-zone GeoPackage
+   based on their coordinates.
+5. For each destination, the connection with the most distinct zones is chosen. The zones
+   are then written to the output file for each destination.
 
-Die Anwendung arbeitet über die Konsole und ist kein grafisches Programm. Für einen
-vollständigen Lauf ist Netzwerkzugang zu den beiden externen Schnittstellen erforderlich.
+The application runs in the console and has no graphical user interface. A full run
+requires network access to both external interfaces.
 
-## Voraussetzungen
+## Prerequisites
 
-- Python `>= 3.10` (deklariert in `pyproject.toml`, Paketname `zone-runner`, Version `0.1.0`).
-- Die in `requirements.txt` aufgeführten Python-Pakete, insbesondere `openpyxl`, `pandas`,
-  `geopandas`, `pyogrio`, `shapely`, `pyproj` und `requests`.
-- Die Tarifzonen-Datei `gps_data/tarifzonen.gpkg`. Sie wird standardmäßig verwendet und
-  enthält die Zonen als Spalte `zone` sowie Geometrien im Koordinatensystem `EPSG:2056`.
-- Für einen vollständigen Programmlauf: Netzwerkzugriff auf
-  `https://api3.geo.admin.ch` und `https://transport.opendata.ch`.
-- Für eine Installation im editierbaren Modus: `setuptools>=61` gemäß Build-System in
+- Python `>= 3.10` (declared in `pyproject.toml`, package name `zone-runner`, version
+  `0.1.0`).
+- The Python packages listed in `requirements.txt`, in particular `openpyxl`, `pandas`,
+  `geopandas`, `pyogrio`, `shapely`, `pyproj`, and `requests`.
+- The tariff-zone file `gps_data/tarifzonen.gpkg`. It is used by default and contains the
+  zones in the `zone` column and geometries in the `EPSG:2056` coordinate system.
+- For a full program run: network access to `https://api3.geo.admin.ch` and
+  `https://transport.opendata.ch`.
+- For installation in editable mode: `setuptools>=61` as specified by the build system in
   `pyproject.toml`.
-- Für den optionalen Windows-Build über `build_win.bat`: eine Build-Umgebung `.env-build`
-  mit den Projektabhängigkeiten und PyInstaller.
+- For the optional Windows build via `build_win.bat`: a `.env-build` build environment with
+  the project dependencies and PyInstaller.
 
-## Installation und Programmstart
+## Installation and Program Startup
 
-Alle Befehle werden aus dem Repository-Stammverzeichnis ausgeführt:
+Run all commands from the repository root:
 
 ```bash
 python -m venv .venv
@@ -46,74 +47,74 @@ python -m pip install -r requirements.txt
 PYTHONPATH=src python -m main
 ```
 
-Alternativ kann das Projekt editierbar installiert und dann über das Modul `main` gestartet
-werden:
+Alternatively, install the project in editable mode and then start it through the `main`
+module:
 
 ```bash
 python -m pip install -e .
 python -m main
 ```
 
-Die Anwendung verwendet feste Standardpfade im Repository-Stammverzeichnis: `Input.xlsx`
-als Eingabe, `Output.xlsx` als Ausgabe und `gps_data/tarifzonen.gpkg` als Tarifzonendatei.
-Beide Arbeitsmappen sind in `.gitignore` eingetragen.
+The application uses fixed default paths in the repository root: `Input.xlsx` for input,
+`Output.xlsx` for output, and `gps_data/tarifzonen.gpkg` for the tariff-zone file. Both
+workbooks are listed in `.gitignore`.
 
-## Eingabe- und Ausgabeformat
+## Input and Output Format
 
-### Eingabe
+### Input
 
-Die Eingabedatei ist `Input.xlsx` mit einem Arbeitsblatt namens `Eingabe`. Zeile 1 enthält
-die Überschrift und wird nicht ausgewertet; die Daten beginnen in Zeile 2. Die Spalten sind:
+The input file is `Input.xlsx` with a worksheet named `Eingabe`. Row 1 contains the header
+and is not evaluated; data starts in row 2. The columns are:
 
-| Spalte | Inhalt | Pflicht |
+| Column | Content | Required |
 | --- | --- | --- |
-| A | Name | ja |
-| B | Adresse | ja |
-| C, D, … | Zielorte | mindestens ein Zielort |
+| A | Name | yes |
+| B | Address | yes |
+| C, D, … | Destinations | at least one destination |
 
-Die Anzahl der Zielorte darf je Person unterschiedlich sein. Vollständig leere Zeilen
-werden übersprungen. Innerhalb einer Datenzeile müssen Name, Adresse und mindestens ein
-Zielort gefüllt sein; leere Zellen am Ende einer Zeile sind erlaubt. Texte werden vor der
-Verarbeitung von Leerzeichen am Rand bereinigt.
+The number of destinations may vary per person. Completely empty rows are skipped. Within
+a data row, name, address, and at least one destination must be populated; empty cells at
+the end of a row are allowed. Text values are trimmed of leading and trailing whitespace
+before processing.
 
-Ein vollständiges Beispiel liegt unter
+A complete example is available at
 [examples/ZoneRunner_Eingabe_Beispiel_v2.xlsx](examples/ZoneRunner_Eingabe_Beispiel_v2.xlsx).
 
-### Ausgabe
+### Output
 
-Die Ausgabedatei ist `Output.xlsx` mit dem Arbeitsblatt `Auswertung`. Die Kopfzeile lautet:
+The output file is `Output.xlsx` with the worksheet `Auswertung`. The header row is:
 
 `Name`, `Adresse`, `Zielort 1` … `Zielort n`, `Zonen 1` … `Zonen n`
 
-Dabei ist `n` die größte Anzahl an Zielorten über alle eingelesenen Personen. Die
-Zielort-Spalten werden mit den Zielorten der jeweiligen Person gefüllt, die Zonen-Spalten
-mit den zugehörigen Zonen. Jede Zonenzelle enthält die Zonennummern als kommagetrennte
-Liste, zum Beispiel `110, 120`. Die Zonenliste wird pro Zielort aus der gewählten
-Verbindung gebildet.
+Here `n` is the maximum number of destinations across all people read. The destination
+columns are filled with each person's destinations, and the zone columns with the
+corresponding zones. Each zone cell contains the zone numbers as a comma-separated list,
+for example `110, 120`. The zone list for each destination is formed from the selected
+connection.
 
-Die Ausgabedatei wird ausschließlich neu angelegt. Existiert `Output.xlsx` bereits, bricht
-das Speichern mit einem `FileExistsError` ab, statt die Datei zu überschreiben. Vor einem
-neuen Lauf muss eine vorhandene Ausgabedatei daher entfernt oder umbenannt werden.
+The output file is only created as a new file. If `Output.xlsx` already exists, saving
+aborts with a `FileExistsError` instead of overwriting the file. An existing output file
+must therefore be removed or renamed before a new run.
 
-Die Struktur der Ausgabedatei zeigt
+The structure of the output file is shown in
 [examples/ZoneRunner_Auswertung_Beispiel_v2.xlsx](examples/ZoneRunner_Auswertung_Beispiel_v2.xlsx);
-in diesem Beispiel sind die Zonenspalten leer.
+in this example, the zone columns are empty.
 
-## Ausführung der Unit-Tests
+## Running the Unit Tests
 
-Die Unit-Tests verwenden `unittest`. Die VS-Code-Konfiguration in `.vscode/settings.json`
-aktiviert die Testausführung mit `-s ./tests -p test_*.py` und deaktiviert pytest; über
-`.vscode/python.env` wird `PYTHONPATH=src` gesetzt.
+The unit tests use `unittest`. The VS Code configuration in `.vscode/settings.json` enables
+test execution with `-s ./tests -p test_*.py` and disables pytest; `.vscode/python.env` sets
+`PYTHONPATH=src`.
 
-Der Testbefehl lautet:
+The test command is:
 
 ```bash
 PYTHONPATH=src python -m unittest discover -v -s ./tests -p "test_*.py"
 ```
 
-Die Tests arbeiten mit Mocks und benötigen keine Netzwerkverbindung.
+The tests use mocks and do not require a network connection.
 
-## Architekturdokumentation
+## Architecture Documentation
 
-Die Komponenten und ihre Abhängigkeiten sind in
-[doc/PROJECT_MAP.md](doc/PROJECT_MAP.md) dokumentiert.
+The components and their dependencies are documented in
+[doc/PROJECT_MAP.md](doc/PROJECT_MAP.md).
