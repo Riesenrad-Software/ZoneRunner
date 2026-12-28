@@ -1,7 +1,10 @@
 
 
 
+from zipfile import BadZipFile
+
 from openpyxl import Workbook, load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.worksheet.worksheet import Worksheet
 
 from services.input_error import (
@@ -49,7 +52,7 @@ class ExcelInputReader(InputReader):
     def _open_workbook(self) -> Workbook:
         try:
             return load_workbook(self.file_path, read_only=True, data_only=True)
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, KeyError, InvalidFileException, BadZipFile) as e:
             raise InputFileError(f"Cannot open '{self.file_path}': {e}") from e
 
     def _get_sheet(self, workbook: Workbook) -> Worksheet:
